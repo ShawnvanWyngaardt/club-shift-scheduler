@@ -11,8 +11,9 @@ If you only read a few entries, read these:
 - [Wed 4 Nov: v0.2.0 out, and a privacy gap closed](#wed-4-nov-v020-out-and-a-privacy-gap-closed): finding that anyone could read a club's data, and fixing it as the first patch.
 - [Wed 11 Nov: a user test with several people finds a real bug](#wed-11-nov-a-user-test-with-several-people-finds-a-real-bug): a rule with a passing test that was still wrong.
 - [Wed 18 Nov: the coordinator redesign, built in one day](#wed-18-nov-the-coordinator-redesign-built-in-one-day): ten small pull requests, and a merge that held only half its change.
+- [Looking back on v0.3: the project outgrew its plan](#looking-back-on-v03-the-project-outgrew-its-plan): what happens when a learning project keeps growing without a plan for the whole product.
 
-**Where it stands:** the v0.3 redesign is under way. The landing page on desktop and the member side have had their first full pass, and most of the coordinator redesign is merged. The Shifts screen and Start a club are next.
+**Where it stands:** v0.3.0 is out, in beta, and closes this as a learning project. The project grew well beyond its first plan; [Looking back on v0.3](#looking-back-on-v03-the-project-outgrew-its-plan) explains why, and what a real version would need first.
 
 ## Contents
 
@@ -49,6 +50,12 @@ If you only read a few entries, read these:
 - [Mon 16 Nov: the member side gets its first full pass](#mon-16-nov-the-member-side-gets-its-first-full-pass)
 - [Tue 17 Nov: redesigning the coordinator side in a prototype](#tue-17-nov-redesigning-the-coordinator-side-in-a-prototype)
 - [Wed 18 Nov: the coordinator redesign, built in one day](#wed-18-nov-the-coordinator-redesign-built-in-one-day)
+- [Thu 19 Nov: the last two screens, and an audit](#thu-19-nov-the-last-two-screens-and-an-audit)
+- [Fri 20 Nov: a consistency pass](#fri-20-nov-a-consistency-pass)
+- [Tue 24 Nov: removing what nothing uses](#tue-24-nov-removing-what-nothing-uses)
+- [Wed 25 Nov: missing pictures that weren't a path problem](#wed-25-nov-missing-pictures-that-werent-a-path-problem)
+- [Wed 2 Dec: v0.3.0 out, in beta](#wed-2-dec-v030-out-in-beta)
+- [Looking back on v0.3: the project outgrew its plan](#looking-back-on-v03-the-project-outgrew-its-plan)
 
 ---
 
@@ -380,3 +387,53 @@ If you only read a few entries, read these:
 - **Learned:** a green build proves the code that's there works, not that the intended code is there. After a merge, check the PR's file list against what was meant to change.
 - **Also:** started the portfolio material. The case study draft now covers the build, with short copy, two diagrams, prototype frames, and a script that takes real screenshots from a running app.
 - **Next:** the Shifts screen (patch 0013) and a redesigned Start a club built around saving the coordinator link (0014), both ready to apply. Then before and after screenshots, and an end-to-end run with the member side on a phone.
+
+## Thu 19 Nov: the last two screens, and an audit
+
+- **Merged:** the Shifts screen (#72), where shift types and shifts can be added and edited, and a redesigned Start a club (#73), built around saving the coordinator link, since losing that link means losing the club. The old Setup and Points pages are gone, and the coordinator redesign is complete.
+- **Added:** `design.md` at the root, describing the coordinator design system: colour tokens, button levels, corners and layout. Updated the README to match how the app works now.
+- **Audited:** a one-off quality audit of the whole repo (`docs/audit-2026-11-19.md`), with nine findings. Two are must-fix: anyone can create clubs without a limit, which could fill the free database, and a coordinator can check people in for a shift that hasn't happened yet, with points that can't be taken back.
+- **Decision:** don't fix the audit findings inside the redesign. They're recorded with a fix for each, and they go into the next round of work instead of growing this one.
+- **Learned:** an audit is most useful when every finding comes with the situation where it goes wrong. "No rate limit" is easy to shrug at; "one bored visitor can take the demo down" isn't.
+
+## Fri 20 Nov: a consistency pass
+
+- **Built:** a pass over the coordinator screens for spacing and alignment (#74): more room under page titles, the header items centred, and a shorter line on the Overview cards.
+- **Added:** a draft design token file (`DESIGN.draft.md`) that lists both palettes, the member side and the coordinator side, in one place. Not merged with `design.md` yet.
+- **Noticed:** fixing spacing one screen at a time keeps finding new inconsistencies. That's a sign the shared styles were never decided up front, not that the screens need more tweaks.
+
+## Tue 24 Nov: removing what nothing uses
+
+- **Removed:** 133 lines of CSS that nothing used any more (#75): rules left over from the old setup views, including a misspelt `btn-scondary`, and the style block from the Vite starter in `App.vue`, which only styled elements the app never renders.
+- **Checked first:** Vue gives a child component's root element the parent's scope attribute, so App.vue's scoped styles could still have reached a page whose root was a `header` or a `nav`. None was, so the block really did nothing.
+- **Learned:** dead code is cheapest to remove right after the change that made it dead. A month later, nobody remembers whether it's safe.
+
+## Wed 25 Nov: missing pictures that weren't a path problem
+
+- **Found:** the three pictures in How it works stopped showing on the live site. My first guess was wrong file paths after a build.
+- **Cause:** not the paths. Vite rewrites imported image paths at build time, so a wrong path would have failed the build. The Render logs showed the app starting, serving the page, then being shut down, with a 503 from Render's loading page in between. The pictures load lazily, only when you scroll to them, so they were requested after the app had gone to sleep. The site itself was down; the pictures were just where I noticed it.
+- **Also found:** the app answered `HEAD /` with 405, because the catch-all route only accepted GET. Uptime monitors send HEAD by default, so one would report the site as down.
+- **Learned:** when one part of a page fails, check whether the whole site is up before debugging that part. And on Render, the Logs show what happened, the Events show why.
+
+## Wed 2 Dec: v0.3.0 out, in beta
+
+- **Released:** v0.3.0. The landing page banner now says "In beta" instead of "Redesign Work In Progress", the site answers HEAD requests, and the release notes are in `docs/releases/v0.3.0.md`.
+- **Decision:** release with the known issues listed instead of polishing until it feels finished. The design tweaks I still see wouldn't change what v0.3 is.
+- **Triaged:** two Dependabot alerts, both in `minimatch` and `glob`. Both are development tools that other tools pulled in, the bugs need someone else to supply the file pattern, and neither runs on the live site. The minimatch fix is in a new major version that ESLint doesn't accept yet, so forcing it could break linting to fix a bug I can't be hit by. Dismissing both with that reason; a normal update will clear them later.
+- **Learned:** a security alert needs a question before a fix: can this actually reach me, and where does it run?
+
+## Looking back on v0.3: the project outgrew its plan
+
+- **Where it started:** a five-day project to learn Python and full stack development by building something real. The plan, the definition of done and the cut list were all sized for that.
+- **Where it ended up:** two sides of an app with their own designs, a public demo, real clubs, database migrations, privacy fixes, a fair-shares solver, two user tests and a full redesign, across three releases. Every step made sense on its own. The product as a whole was never planned; it was added to.
+- **How it shows:** coming back after some time away, I can see it in the interface. Some flows make me ask "why?" when I run through them. Not because a screen is badly built, but because the screens were designed one at a time, around features, instead of around what a club needs to do from start to finish.
+- **What I'd known since week 1:** after the first week I wrote that I'd plan on paper first and draw the flows before building them. Then the project kept growing and I kept building. Knowing a lesson and working by it aren't the same thing.
+- **What went well:** the learning goal. I can build and deploy a Python API with migrations, tests and CI, and connect it to a Vue frontend. The user tests found problems no unit test would have, and every one of them changed the app.
+- **Decision:** v0.3.0 closes this as a learning project. It stays live, in beta, with its known limitations.
+- **Next:** if this becomes a real web application, it starts with planning, not code: who the users are and what they need, the flows designed end to end, the design system decided before the screens, and the architecture chosen for a product rather than for an exercise. Whether that means rebuilding from scratch or reworking what's here is a decision for after that planning, not before.
+
+# Thank you for following along on my journey.
+
+## Final note
+
+If you have any suggestions, feedback and comments feel free to get in touch. I try and respond to all comments. Stay safe and keep pushing and learning!
