@@ -7,8 +7,8 @@ import HowItWorks from "./HowItWorks.vue";
 <template>
   <section class="top-banner">
     <div class="flex justify-center items-center gap-1">
-      <img :src="lightbulbIcon" width="28" height="28" />
-      <p>Redesign Work In Progress</p>
+      <img :src="lightbulbIcon" alt="" width="28" height="28" />
+      <p>In beta: things may still change</p>
     </div>
   </section>
   <HeroSection />

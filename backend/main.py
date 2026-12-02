@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from models import Health
 from routers import clubs, demo, members, outcomes, schedule
 
-app = FastAPI(title="Club Shift Scheduler", version="0.2.1")
+app = FastAPI(title="Club Shift Scheduler", version="0.3.0")
 
 app.include_router(clubs.router)
 app.include_router(members.router)
@@ -31,7 +31,8 @@ FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    # HEAD as well as GET: uptime monitors and link checkers send HEAD, and a 405 reads as "site down".
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def serve_frontend(full_path: str) -> FileResponse:
         """Every non-API URL gets the Vue app; Vue Router decides what to show."""
         if full_path.startswith("api/"):
