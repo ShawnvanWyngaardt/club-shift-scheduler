@@ -50,6 +50,7 @@ You need Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 24.
 ```bash
 cd backend
 uv sync
+uv run alembic upgrade head    # creates the database tables
 uv run python seed.py          # creates a demo club and prints its links
 uv run fastapi dev main.py     # API on http://127.0.0.1:8000, docs at /docs
 ```
